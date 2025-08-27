@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Ace in Scatter</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      background: #222;
+      border: 2px solid #fff;
+    }
+    #score {
+      text-align: center;
+      font-size: 24px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <div id="score">Score: 0</div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const player = {
+      x: 180,
+      y: 550,
+      width: 40,
+      height: 40,
+      color: 'cyan',
+      speed: 5
+    };
+
+    let obstacles = [];
+    let score = 0;
+    let gameOver = false;
+
+    function drawPlayer() {
+      ctx.fillStyle = player.color;
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+    }
+
+    function drawObstacles() {
+      ctx.fillStyle = 'red';
+      obstacles.forEach(obs => {
+        ctx.fillRect(obs.x, obs.y, obs.size, obs.size);
+      });
+    }
+
+    function updateObstacles() {
+      obstacles.forEach(obs => {
+        obs.y += obs.speed;
+      });
+      obstacles = obstacles.filter(obs => obs.y < canvas.height);
+    }
+
+    function spawnObstacle() {
+      const size = 30;
+      const x = Math.random() * (canvas.width - size);
+      obstacles.push({ x, y: 0, size, speed: 4 });
+    }
+
+    function checkCollision() {
+      obstacles.forEach(obs => {
+        if (
+          obs.x < player.x + player.width &&
+          obs.x + obs.size > player.x &&
+          obs.y < player.y + player.height &&
+          obs.y + obs.size > player.y
+        ) {
+          gameOver = true;
+        }
+      });
+    }
+
+    function updateScore() {
+      score++;
+      document.getElementById('score').textContent = 'Score: ' + score;
+    }
+
+    function gameLoop() {
+      if (gameOver) {
+        ctx.fillStyle = 'white';
+        ctx.font = '30px Arial';
+        ctx.fillText('Game Over!', 120, 300);
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPlayer();
+      drawObstacles();
+      updateObstacles();
+      checkCollision();
+      updateScore();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    setInterval(spawnObstacle, 1000);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' && player.x > 0) {
+        player.x -= player.speed;
+      } else if (e.key === 'ArrowRight' && player.x + player.width < canvas.width) {
+        player.x += player.speed;
+      }
+    });
+
+    gameLoop();
+  </script>
+</body>
+</html>
